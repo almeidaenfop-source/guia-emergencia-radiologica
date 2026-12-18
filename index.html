@@ -2432,11 +2432,9 @@ label {
   var prevOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
   var closed = false;
-  var timer = null;
   function closeSplash() {
     if (closed) return;
     closed = true;
-    if (timer) clearTimeout(timer);
     splash.classList.add('splash-ia-hide');
     document.body.style.overflow = prevOverflow;
     setTimeout(function () {
@@ -2447,9 +2445,8 @@ label {
     btn.addEventListener('click', closeSplash);
     try { btn.focus({ preventScroll: true }); } catch (e) { try { btn.focus(); } catch (e2) {} }
   }
-  splash.addEventListener('click', function (ev) { if (ev.target === splash) closeSplash(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSplash(); });
-  timer = setTimeout(closeSplash, 2800);
+  /* Sem fechamento automático: a tela inicial só fecha no botão (ou Esc). */
 })();
 </script>
 
