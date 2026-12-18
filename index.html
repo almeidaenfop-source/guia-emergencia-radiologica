@@ -2352,6 +2352,107 @@ label {
 <meta property="og:image" content="icon-512.png">
 </head>
 <body>
+<!-- TELA INICIAL — Brasão Instrutor Almeida (splash) -->
+<div id="splash-instrutor-almeida" class="splash-ia" role="dialog" aria-modal="true" aria-label="Tela inicial — Guia de Emergência Radiológica">
+  <img class="splash-ia-logo" src="icon-512.png" alt="Brasão Instrutor Almeida" />
+  <p class="splash-ia-title">Guia de Emergência Radiológica</p>
+  <p class="splash-ia-sub">Atendimento a ameaças radiológicas e nucleares</p>
+  <button type="button" id="splash-ia-btn" class="splash-ia-btn" aria-label="Iniciar navegação no guia">Iniciar navegação</button>
+</div>
+<style>
+  .splash-ia {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 28px 24px;
+    background:
+      repeating-linear-gradient(-45deg, rgba(212,180,106,0.015) 0px, rgba(212,180,106,0.015) 12px, transparent 12px, transparent 24px),
+      radial-gradient(circle at top, #1b202a 0%, #0c0e12 72%);
+    color: #eceff4;
+    opacity: 1;
+    transition: opacity 0.45s ease;
+  }
+  .splash-ia.splash-ia-hide { opacity: 0; pointer-events: none; }
+  .splash-ia-logo {
+    width: min(80vw, 430px);
+    height: auto;
+    max-height: 54vh;
+    object-fit: contain;
+    border-radius: 18px;
+    filter: drop-shadow(0 14px 34px rgba(0,0,0,0.55));
+    animation: splash-ia-in 0.7s ease both;
+  }
+  @keyframes splash-ia-in {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .splash-ia-title {
+    font-size: clamp(1.35rem, 5.2vw, 2rem);
+    font-weight: 850;
+    letter-spacing: -0.015em;
+    color: #e3ca8b;
+    line-height: 1.25;
+    max-width: 640px;
+  }
+  .splash-ia-sub { color: #a6b0bf; font-size: 0.98rem; }
+  .splash-ia-btn {
+    margin-top: 10px;
+    background: #d4b46a;
+    color: #171208;
+    border: none;
+    border-radius: 999px;
+    padding: 15px 38px;
+    font-size: 1.08rem;
+    font-weight: 850;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  }
+  .splash-ia-btn:hover, .splash-ia-btn:active { background: #e3ca8b; }
+  .splash-ia-btn:focus-visible { outline: 3px solid #e3ca8b; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-ia { transition: none; }
+    .splash-ia-logo { animation: none; }
+  }
+  @media print { .splash-ia { display: none !important; } }
+</style>
+<script>
+(function () {
+  var splash = document.getElementById('splash-instrutor-almeida');
+  if (!splash) return;
+  var btn = document.getElementById('splash-ia-btn');
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  var closed = false;
+  var timer = null;
+  function closeSplash() {
+    if (closed) return;
+    closed = true;
+    if (timer) clearTimeout(timer);
+    splash.classList.add('splash-ia-hide');
+    document.body.style.overflow = prevOverflow;
+    setTimeout(function () {
+      if (splash.parentNode) splash.parentNode.removeChild(splash);
+    }, reduced ? 0 : 500);
+  }
+  if (btn) {
+    btn.addEventListener('click', closeSplash);
+    try { btn.focus({ preventScroll: true }); } catch (e) { try { btn.focus(); } catch (e2) {} }
+  }
+  splash.addEventListener('click', function (ev) { if (ev.target === splash) closeSplash(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSplash(); });
+  timer = setTimeout(closeSplash, 2800);
+})();
+</script>
+
 <div class="container">
   <header class="app-header">
     <div class="header-top">

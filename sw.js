@@ -1,5 +1,5 @@
 /* Guia de Emergência Radiológica — offline simples (cache-first) */
-const CACHE_NAME = 'guia-radiologico-v1';
+const CACHE_NAME = 'guia-radiologico-v2';
 const ASSETS = [
   './',
   './index.html',
