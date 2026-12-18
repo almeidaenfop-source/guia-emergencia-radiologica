@@ -1263,6 +1263,24 @@ label {
   border: 1px solid var(--accent);
 }
 
+.action-btn.danger {
+  background: rgba(224, 90, 90, 0.14);
+  color: #f3a6a6;
+  border: 1px solid rgba(224, 90, 90, 0.55);
+}
+
+.action-btn.danger:hover:not(:disabled) {
+  background: rgba(224, 90, 90, 0.24);
+  border-color: #e05a5a;
+  color: #f7c4c4;
+}
+
+.action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .toast {
   position: fixed;
   bottom: 78px;
@@ -5623,6 +5641,7 @@ label {
 
       <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <button type="button" class="action-btn gold" id="btnStartGame">Iniciar Novo Pacote (20 Questões)</button>
+        <button type="button" class="action-btn danger" id="btnStopGame" disabled>⏹ Parar Jogo</button>
         <button type="button" class="action-btn secondary" id="btnToggleSound">Silenciar / Ativar Som</button>
         <button type="button" class="action-btn secondary" id="btnResetPool">Reiniciar Ciclo das 100 Questões</button>
       </div>
@@ -10039,6 +10058,7 @@ let gameSirenGain = null;
 let gameAudioCtx = null;
 let gameSoundEnabled = true;
 let gameAnswered = false;
+let gameInProgress = false;
 let currentGameOptions = [];
 
 function loadUsedIndices() {
@@ -10205,6 +10225,11 @@ function updateHudCounters() {
   if (sc) sc.textContent = String(gameScore);
 }
 
+function setStopGameButtonEnabled(enabled) {
+  const btn = document.getElementById('btnStopGame');
+  if (btn) btn.disabled = !enabled;
+}
+
 function startGame() {
   stopGameTimers();
   getAudioContext();
@@ -10214,8 +10239,48 @@ function startGame() {
   gameHits = 0;
   gameMisses = 0;
   gameHistory = [];
+  gameInProgress = true;
+  setStopGameButtonEnabled(true);
   updateHudCounters();
   renderGameQuestion(true);
+}
+
+function stopGame() {
+  if (!gameInProgress) return;
+  if (typeof window.confirm === 'function' &&
+      !window.confirm('Parar o jogo agora? O progresso desta partida será perdido.')) {
+    return;
+  }
+  stopGameTimers();
+  gameInProgress = false;
+  gameOrder = [];
+  gameIndex = 0;
+  gameScore = 0;
+  gameHits = 0;
+  gameMisses = 0;
+  gameHistory = [];
+  gameTimeLeft = 60;
+  gameAnswered = false;
+  currentGameOptions = [];
+  setStopGameButtonEnabled(false);
+  const hudQuestion = document.getElementById('hudQuestion');
+  if (hudQuestion) hudQuestion.textContent = '0 / 20';
+  updateHudCounters();
+  const timerEl = document.getElementById('hudTimer');
+  if (timerEl) {
+    timerEl.textContent = '60s';
+    timerEl.classList.remove('timer-danger');
+  }
+  const arena = document.getElementById('gameArena');
+  if (arena) {
+    arena.innerHTML =
+      '<h3>Pronto para iniciar uma rodada de 20 perguntas?</h3>' +
+      '<p>' +
+        'Clique em <strong>Iniciar Novo Pacote (20 Questões)</strong> para sortear 20 perguntas do banco de 100 questões. Ao término das 20 questões, será gerado o <strong>Relatório Final</strong> com total de acertos, erros, resumo de desempenho e a justificativa detalhada extraída do texto para cada erro cometido.' +
+      '</p>';
+    focusItemInCenter(arena);
+  }
+  showToast('Jogo parado. Partida encerrada.');
 }
 
 function buildFinalSummaryText(hits, misses, total, pct) {
@@ -10232,6 +10297,8 @@ function buildFinalSummaryText(hits, misses, total, pct) {
 }
 
 function renderFinalReport(arena, shouldFocus) {
+  gameInProgress = false;
+  setStopGameButtonEnabled(false);
   const total = gameOrder.length;
   const pct = total > 0 ? Math.round((gameHits / total) * 100) : 0;
   const usedCount = loadUsedIndices().length;
@@ -10484,9 +10551,11 @@ function handleGameAnswer(chosenIdx, timedOut) {
 
 document.addEventListener('DOMContentLoaded', () => {
   const btnStartGame = document.getElementById('btnStartGame');
+  const btnStopGame = document.getElementById('btnStopGame');
   const btnToggleSound = document.getElementById('btnToggleSound');
   const btnResetPool = document.getElementById('btnResetPool');
   if (btnStartGame) btnStartGame.addEventListener('click', startGame);
+  if (btnStopGame) btnStopGame.addEventListener('click', stopGame);
   if (btnToggleSound) btnToggleSound.addEventListener('click', toggleGameSound);
   if (btnResetPool) btnResetPool.addEventListener('click', resetQuestionCycle);
 });
