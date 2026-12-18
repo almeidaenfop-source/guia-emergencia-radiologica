@@ -2326,6 +2326,20 @@ label {
   font-size: 0.88rem;
   color: #e6ebf2;
 }
+
+/* Correções 2026-12-18: autor/contato, impressão de relatório */
+.autor-card{background:linear-gradient(145deg,#13161c,#171b23);border:1px solid rgba(212,180,106,.35);border-radius:14px;padding:22px;margin:16px 0}
+.autor-card h3{color:#e3ca8b;margin-bottom:8px}
+.autor-card p{color:#c9d1dd;margin-bottom:10px}
+.contato-lista{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.contato-item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#191d24;border:1px solid #2b313c;border-radius:10px;padding:14px}
+.contato-item a{color:#e3ca8b;font-weight:700;text-decoration:none;word-break:break-all}
+@media print{
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  body *{visibility:hidden!important}
+  .print-area,.print-area *{visibility:visible!important}
+  .print-area{position:absolute!important;left:0;top:0;width:100%;background:#fff!important;color:#000!important;border:none!important;white-space:pre-wrap!important;font-family:monospace;font-size:12pt;line-height:1.5;padding:16px}
+}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -2371,12 +2385,12 @@ label {
     <button type="button" class="nav-btn" data-tab="m7">M7 • Registros, Hospitais RJ e Siglas</button>
     <button type="button" class="nav-btn" data-tab="m8">M8 • Glossário Técnico NBQR</button>
     <button type="button" class="nav-btn" data-tab="m9">🚨 M9 • Múltiplas Vítimas e Triagem</button>
-    <button type="button" class="nav-btn" data-tab="m10">🎯 M10 • Avaliação e Integração Final</button>
+    <button type="button" class="nav-btn" data-tab="m10" style="display:none;" aria-hidden="true" tabindex="-1">🎯 M10 • Avaliação e Integração Final</button>
   </nav>
 
   <div class="nav-sub-row" id="subNavGrid" aria-label="Links Complementares">
     <button type="button" class="nav-btn nav-btn-sub" data-tab="game">☢️ Show da Radiação</button>
-    <button type="button" class="nav-btn nav-btn-sub" data-tab="anexos">📎 Anexos e Mídias</button>
+    <button type="button" class="nav-btn nav-btn-sub" data-tab="anexos" style="display:none;" aria-hidden="true" tabindex="-1">📎 Anexos e Mídias</button>
     <button type="button" class="nav-btn nav-btn-sub" data-tab="autor">Trajetória do Autor</button>
     <button type="button" class="nav-btn nav-btn-sub" data-tab="contato">Fale Conosco</button>
   </div>
@@ -4814,6 +4828,7 @@ label {
         <pre class="output-preview" id="aph-output"></pre>
         <div class="action-row">
           <button type="button" class="btn-primary" onclick="copyText('aph-output')">Copiar Ficha APH</button>
+          <button type="button" class="btn-secondary" onclick="printReport('aph-output')">Imprimir / PDF</button>
           <button type="button" class="btn-secondary" onclick="resetAphForm()">Limpar Campos</button>
         </div>
       </div>
@@ -4899,6 +4914,7 @@ label {
         <pre class="output-preview" id="tccc-output"></pre>
         <div class="action-row">
           <button type="button" class="btn-primary" onclick="copyText('tccc-output')">Copiar Cartão Tático</button>
+          <button type="button" class="btn-secondary" onclick="printReport('tccc-output')">Imprimir / PDF</button>
         </div>
       </div>
     </section>
@@ -5001,6 +5017,7 @@ label {
         <pre class="output-preview" id="nl-output"></pre>
         <div class="action-row">
           <button type="button" class="btn-primary" onclick="copyText('nl-output')">Copiar 9-Line</button>
+          <button type="button" class="btn-secondary" onclick="printReport('nl-output')">Imprimir / PDF</button>
         </div>
       </div>
     </section>
@@ -5059,6 +5076,7 @@ label {
         <pre class="output-preview" id="sbar-output"></pre>
         <div class="action-row">
           <button type="button" class="btn-primary" onclick="copyText('sbar-output')">Copiar SBAR</button>
+          <button type="button" class="btn-secondary" onclick="printReport('sbar-output')">Imprimir / PDF</button>
         </div>
       </div>
     </section>
@@ -5100,6 +5118,7 @@ label {
         <pre class="output-preview" id="dsm-output"></pre>
         <div class="action-row">
           <button type="button" class="btn-primary" onclick="copyText('dsm-output')">Copiar Registro DSM-4005</button>
+          <button type="button" class="btn-secondary" onclick="printReport('dsm-output')">Imprimir / PDF</button>
         </div>
       </div>
     </section>
@@ -5190,7 +5209,7 @@ label {
     <main id="glossaryContainer"></main>
 
     <div id="emptyState" class="empty-state">
-      Nenhum termo encontrado para o filtro ou busca informada.
+      Nenhum termo encontrado.
     </div>
   
 </section>
@@ -5655,8 +5674,36 @@ label {
     </div>
   </section>
   <section id="tab-anexos" class="panel tab-section" style="display:none;"><h2 class="module-title">📎 Anexos e Mídias</h2><p class="module-lead">Aguardando sequência.</p></section>
-  <section id="tab-autor" class="panel tab-section" style="display:none;"><h2 class="module-title">Trajetória do Autor</h2><p class="module-lead">Aguardando sequência.</p></section>
-  <section id="tab-contato" class="panel tab-section" style="display:none;"><h2 class="module-title">Fale Conosco</h2><p class="module-lead">Aguardando sequência.</p></section>
+  <section id="tab-autor" class="panel tab-section" style="display:none;">
+    <h2 class="module-title">Trajetória do Autor</h2>
+    <div class="autor-card">
+      <h3>Marcelo Almeida de Souza</h3>
+      <p><strong>Primeiro-Sargento Fuzileiro Naval de Enfermagem</strong></p>
+      <p>Instrutor de APH e Enfermagem Operativa, com atuação em Defesa NBQR • Hazmat • TCCC.</p>
+      <p>Este guia foi organizado para apoiar profissionais de saúde e respondedores no atendimento a ameaças radiológicas e nucleares, reunindo conteúdo educacional e operacional em linguagem direta, para consulta rápida em instrução e em campo.</p>
+      <p>Conteúdo educacional — não substitui treinamento nem protocolo institucional.</p>
+    </div>
+  </section>
+  <section id="tab-contato" class="panel tab-section" style="display:none;">
+    <h2 class="module-title">Fale Conosco</h2>
+    <div class="autor-card">
+      <h3>Instrutor Almeida</h3>
+      <p>Para contato profissional, treinamentos e dúvidas sobre este material:</p>
+      <div class="contato-lista">
+        <div class="contato-item">
+          <span>Instagram<br><a href="https://www.instagram.com/almeida_instrutoraph" target="_blank" rel="noopener">@almeida_instrutoraph</a></span>
+          <a href="https://www.instagram.com/almeida_instrutoraph" target="_blank" rel="noopener">Abrir Instagram</a>
+        </div>
+        <div class="contato-item">
+          <span>E-mail<br><a href="mailto:almeidaenfop@gmail.com">almeidaenfop@gmail.com</a></span>
+          <span>
+            <a href="mailto:almeidaenfop@gmail.com">Enviar e-mail</a>
+            <button type="button" class="btn-secondary" onclick="copyTextValue('almeidaenfop@gmail.com')">Copiar e-mail</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- JANELA MODAL PARA OPÇÕES CLICÁVEIS DO M4 -->
@@ -6528,6 +6575,16 @@ function updateIntegratedSvToGy() {
     if (tileDistSub) tileDistSub.textContent = 'Informe distâncias válidas (> 0 m)';
   }
 
+  if (!isNaN(sv) && sv <= 0) {
+    tileGy.textContent = '—';
+    if (tileGySub) tileGySub.textContent = 'Informe um valor maior que zero.';
+    if (tileRate) tileRate.textContent = '—';
+    if (tileRateSub) tileRateSub.textContent = 'Informe um valor maior que zero.';
+    bandBox.className = 'sim-status status-penetrating';
+    bandBox.textContent = 'Informe um valor maior que zero.';
+    return;
+  }
+
   if (isNaN(sv) || !meta.wr) {
     tileGy.textContent = '—';
     if (tileGySub) tileGySub.textContent = 'Informe valor em Sv e w_R válido';
@@ -6581,6 +6638,12 @@ function updateConverter() {
   if (isNaN(val)) {
     box.className = 'sim-status status-attenuated';
     box.textContent = 'Digite um valor numérico válido para converter.';
+    return;
+  }
+
+  if (val <= 0) {
+    box.className = 'sim-status status-penetrating';
+    box.textContent = 'Informe um valor maior que zero.';
     return;
   }
 
@@ -8795,11 +8858,85 @@ function switchSheet(sheetKey, btnEl) {
   document.getElementById(`panel-${sheetKey}`).classList.add('active');
 }
 
-function copyText(elementId) {
-  const txt = document.getElementById(elementId).textContent;
-  navigator.clipboard.writeText(txt).then(() => {
+function selectElementText(el) {
+  if (!el) return false;
+  try {
+    if (typeof el.select === 'function' && ('value' in el)) {
+      el.focus();
+      el.select();
+      return true;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function copyPlainText(txt, sourceEl) {
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      copied = true;
+    }
+  } catch (_) {
+    copied = false;
+  }
+  if (!copied) {
+    let ta = null;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      if (document.execCommand) copied = document.execCommand('copy');
+    } catch (_) {
+      copied = false;
+    } finally {
+      if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+    }
+  }
+  if (copied) {
     showToast('Copiado para a área de transferência!');
-  });
+  } else {
+    selectElementText(sourceEl);
+    showToast('Não foi possível copiar automaticamente. Texto selecionado: copie manualmente.');
+  }
+  return copied;
+}
+
+function copyText(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) {
+    showToast('Não foi possível copiar automaticamente. Texto selecionado: copie manualmente.');
+    return Promise.resolve(false);
+  }
+  const txt = ('value' in el && el.value) ? el.value : el.textContent;
+  return copyPlainText(txt, el);
+}
+
+function copyTextValue(txt) {
+  return copyPlainText(txt, null);
+}
+
+function printReport(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  document.querySelectorAll('.print-area').forEach(n => n.classList.remove('print-area'));
+  el.classList.add('print-area');
+  const cleanup = () => el.classList.remove('print-area');
+  window.addEventListener('afterprint', cleanup, { once: true });
+  setTimeout(cleanup, 1000);
+  window.print();
 }
 
 function resetAphForm() {
@@ -9139,6 +9276,7 @@ initApp();
       });
 
       container.innerHTML = html;
+      emptyState.textContent = "Nenhum termo encontrado.";
       emptyState.style.display = totalShown === 0 ? "block" : "none";
       countEl.textContent = `${totalShown} ${totalShown === 1 ? "termo exibido" : "termos exibidos"}`;
     }
@@ -10560,6 +10698,88 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnResetPool) btnResetPool.addEventListener('click', resetQuestionCycle);
 });
 
+</script>
+
+<script>
+/* Correções 2026-12-18: salvar fichas M7 no aparelho + offline */
+(function () {
+  var STORAGE_KEY = 'guia-radiologico-fichas-m7-v1';
+  function collect() {
+    var data = { fields: {}, chips: {}, vitals: {} };
+    document.querySelectorAll('#tab-m7 input[id], #tab-m7 select[id], #tab-m7 textarea[id]').forEach(function (el) {
+      if (el.type === 'checkbox' || el.type === 'radio') data.fields[el.id] = el.checked;
+      else data.fields[el.id] = el.value;
+    });
+    document.querySelectorAll('#tab-m7 .chip-group[data-group]').forEach(function (group) {
+      var vals = [];
+      group.querySelectorAll('.chip-btn').forEach(function (btn) {
+        if (btn.classList.contains('selected') || btn.classList.contains('selected-red') || btn.classList.contains('selected-green')) {
+          vals.push(btn.getAttribute('data-val'));
+        }
+      });
+      data.chips[group.getAttribute('data-group')] = vals;
+    });
+    try { if (typeof vitalsState !== 'undefined') data.vitals = Object.assign({}, vitalsState); } catch (_) {}
+    return data;
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collect())); } catch (_) {}
+  }
+  function restore() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    if (!raw) return;
+    var data = null;
+    try { data = JSON.parse(raw); } catch (_) { return; }
+    if (!data) return;
+    Object.keys(data.fields || {}).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!data.fields[id];
+      else el.value = data.fields[id];
+    });
+    Object.keys(data.chips || {}).forEach(function (groupName) {
+      var group = document.querySelector('#tab-m7 .chip-group[data-group="' + groupName + '"]');
+      if (!group) return;
+      var vals = data.chips[groupName] || [];
+      group.querySelectorAll('.chip-btn').forEach(function (btn) {
+        var on = vals.indexOf(btn.getAttribute('data-val')) !== -1;
+        btn.classList.remove('selected', 'selected-red', 'selected-green');
+        if (on) {
+          var tone = btn.getAttribute('data-tone');
+          btn.classList.add(tone === 'red' ? 'selected-red' : (tone === 'green' ? 'selected-green' : 'selected'));
+        }
+      });
+    });
+    try {
+      if (typeof vitalsState !== 'undefined' && data.vitals) {
+        Object.keys(vitalsState).forEach(function (k) { delete vitalsState[k]; });
+        Object.assign(vitalsState, data.vitals);
+        if (typeof renderVitalsTable === 'function') renderVitalsTable();
+      }
+    } catch (_) {}
+    try { if (typeof updateGlasgowScore === 'function') updateGlasgowScore(); } catch (_) {}
+    try { if (typeof buildAllReports === 'function') buildAllReports(); } catch (_) {}
+  }
+  function initPersistence() {
+    restore();
+    var root = document.getElementById('tab-m7');
+    if (!root || root.dataset.persistBound) return;
+    root.dataset.persistBound = '1';
+    root.addEventListener('input', save);
+    root.addEventListener('change', save);
+    root.addEventListener('click', function () { setTimeout(save, 0); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPersistence);
+  else initPersistence();
+  window.__saveFichasM7 = save;
+  window.__restoreFichasM7 = restore;
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
 </script>
 </body>
 </html>
