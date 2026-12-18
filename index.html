@@ -9993,6 +9993,37 @@ const gameQuestionsBank = [
 const PACKAGE_SIZE = 20;
 const STORAGE_KEY_USED = 'show_radiacao_used_indices_v1';
 
+/* Funções auxiliares do Show da Radiação (reparo 2026-12-18: eram chamadas, mas não existiam) */
+function shuffleArray(arr) {
+  const a = Array.isArray(arr) ? arr.slice() : [];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;
+  }
+  return a;
+}
+
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function focusItemInCenter(el) {
+  if (el && typeof el.scrollIntoView === 'function') {
+    try {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) {
+      try { el.scrollIntoView(); } catch (e2) {}
+    }
+  }
+}
+
 let availablePool = [];
 let gameOrder = [];
 let gameIndex = 0;
