@@ -1,45 +1,43 @@
-/* Guia de Atendimento ao Paciente Radioacidentado — offline simples (cache-first) */
-const CACHE_NAME = 'guia-radioacidentado-v5';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon-32.png',
-  './icon-180.png',
-  './icon-192.png',
-  './icon-512.png'
-];
+/* Instrutor Almeida — Radioacidentado
+   Versão 20261221-audio2: nunca servir index.html velho do cache.
+   HTML e demais arquivos: rede primeiro (cache só como reserva offline).
+   Áudio (audio/*.mp3) e pedidos com Range: direto da rede, sem interceptar,
+   para o player nativo tocar e avançar sem travar. */
+var CACHE = 'radio-20261221-audio2';
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', function () {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (event) {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (key) {
+        return key === CACHE ? null : caches.delete(key);
+      }));
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
+self.addEventListener('fetch', function (event) {
+  var req = event.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  /* Áudio e Range: não interceptar (o navegador cuida do streaming). */
+  if (req.headers.has('range') || /\.mp3$/i.test(url.pathname)) return;
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(event.request)
-        .then((response) => {
-          if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
+    fetch(req).then(function (res) {
+      if (res && res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        return hit || caches.match('index.html');
+      });
     })
   );
 });
