@@ -1,5 +1,5 @@
-/* Guia de Emergência Radiológica — offline simples (cache-first) */
-const CACHE_NAME = 'guia-radiologico-v4';
+/* Guia de Atendimento ao Paciente Radioacidentado — offline simples (cache-first) */
+const CACHE_NAME = 'guia-radioacidentado-v5';
 const ASSETS = [
   './',
   './index.html',
